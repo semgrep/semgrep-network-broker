@@ -1374,6 +1374,14 @@ func buildGitLabAllowlist(scm scmInstance) (Allowlist, error) {
 			Methods:           ParseHttpMethods([]string{"GET"}),
 			SetRequestHeaders: headers,
 		},
+		// Get a user (whether the account is a bot). The id is constrained to
+		// digits, the only form the platform sends; JoinPath would escape the
+		// pattern, so it's appended after.
+		AllowlistItem{
+			URL:               gitLabBaseUrl.JoinPath("/users").String() + `/:id(\d+)`,
+			Methods:           ParseHttpMethods([]string{"GET"}),
+			SetRequestHeaders: headers,
+		},
 		// MR info
 		AllowlistItem{
 			URL:               gitLabBaseUrl.JoinPath("/projects/:project/merge_requests").String(),

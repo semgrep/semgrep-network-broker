@@ -371,6 +371,7 @@ Adding a `gitlab` field to the config implicitly adds these endpoints to the all
 - GET `https://gitlab.example.com/api/v4/projects/:project/merge_requests/:number/versions`
 - GET `https://gitlab.example.com/api/v4/projects/:project/repository/branches`
 - GET `https://gitlab.example.com/api/v4/projects/:project/repository/branches/:branch`
+- GET `https://gitlab.example.com/api/v4/users/:id(\d+)`
 - POST `https://gitlab.example.com/api/v4/groups/:namespace/hooks`
 - POST `https://gitlab.example.com/api/v4/projects/:project/hooks`
 - POST `https://gitlab.example.com/api/v4/projects/:project/merge_requests/:number/discussions`

@@ -414,6 +414,28 @@ func TestAllowlistGitLabSingleMergeRequestRead(t *testing.T) {
 	}
 }
 
+// PR workflow dispatch reads a user to tell whether a bot opened or pushed to
+// an MR, because GitLab's webhook payload does not say. A user's profile is not
+// repository contents, so the read works with and without allowCodeAccess.
+func TestAllowlistGitLabUserRead(t *testing.T) {
+	const user = "https://gitlab.example.com/api/v4/users/789"
+
+	for _, allowCodeAccess := range []bool{false, true} {
+		allowlist := gitLabAllowlist(t, allowCodeAccess)
+
+		assertAllowlistMatch(t, allowlist, "GET", user, true)
+
+		// Negative: the entry allows reads only.
+		assertAllowlistMatch(t, allowlist, "PUT", user, false)
+		assertAllowlistMatch(t, allowlist, "DELETE", user, false)
+		// Negative: it doesn't open up the user's sub-resources, such as SSH keys.
+		assertAllowlistMatch(t, allowlist, "GET", user+"/keys", false)
+		// Negative: only numeric ids match, not usernames or encoded paths.
+		assertAllowlistMatch(t, allowlist, "GET", "https://gitlab.example.com/api/v4/users/alice", false)
+		assertAllowlistMatch(t, allowlist, "GET", "https://gitlab.example.com/api/v4/users/789%2Fkeys", false)
+	}
+}
+
 func bitBucketAllowlist(t *testing.T, allowCodeAccess bool) *Allowlist {
 	t.Helper()
 
